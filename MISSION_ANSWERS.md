@@ -2,13 +2,20 @@
 
 ## Part 1 — Localhost vs Production
 
-### 1.1 Các anti-pattern và ý nghĩa
+### 1.1 Các anti-pattern và ý nghĩa (kèm dòng code đối chiếu)
 
-Trong `01-localhost-vs-production/develop/app.py`: hardcode API key và database password; in key vào log; bật debug/reload; port cố định; chỉ bind localhost; thiếu health/readiness và quy trình shutdown. Secret dễ lộ qua Git/log, port và địa chỉ bind làm app không nhận traffic trên cloud, còn thiếu probes khiến nền tảng không phân biệt process chết với dependency lỗi.
+Trong `01-localhost-vs-production/develop/app.py` có 6 anti-pattern chính đã được sửa trong `01-localhost-vs-production/production/app.py`:
+
+1. **Hardcode secret trong source code** (`develop/app.py` dòng 17–18: `OPENAI_API_KEY = "sk-hardcoded-..."`, `DATABASE_URL = "postgresql://admin:password123@..."`) → lộ credential ngay khi push Git. Bản `production/app.py` (dòng 24) tách cấu hình sang `from config import settings` đọc từ biến môi trường.
+2. **In secret và dùng `print()` thay cho structured logging** (`develop/app.py` dòng 33–38, đặc biệt dòng 34: `print(f"[DEBUG] Using key: {OPENAI_API_KEY}")`) → lộ API key ra stdout/log và không parse tự động được. Bản `production/app.py` (dòng 28–32, 49–55, 111–122) dùng `logging` định dạng JSON và tuyệt đối không ghi secret.
+3. **Không có quản lý cấu hình theo môi trường** (`develop/app.py` dòng 21–22: `DEBUG = True`, `MAX_TOKENS = 500`) → phải sửa code khi chuyển giữa dev/staging/prod. Bản `production/app.py` nạp và kiểm tra qua `settings`.
+4. **Thiếu health check và readiness probe** (`develop/app.py` dòng 42–43) → nền tảng cloud không biết process còn sống hay đã sẵn sàng nhận tải. Bản `production/app.py` bổ sung `GET /health` (dòng 135–149) và `GET /ready` (dòng 152–161).
+5. **Thiếu quy trình graceful shutdown** (`develop/app.py` tắt đột ngột khi nhận tín hiệu dừng) → làm đứt request đang xử lý. Bản `production/app.py` quản lý vòng đời qua `lifespan` (dòng 39–67) và bắt `signal.SIGTERM` (dòng 180–189).
+6. **Bind cứng `localhost`, cố định `port=8000` và bật `reload=True`** (`develop/app.py` dòng 49–54) → trong container không nhận được kết nối từ bên ngoài, không chạy được trên Railway/Render (nơi `PORT` được cấp động), và tốn tài nguyên watcher ở production. Bản `production/app.py` (dòng 194–199) bind `host=settings.host` (`0.0.0.0`), `port=settings.port` (từ `PORT`) và chỉ bật `reload` khi `settings.debug=True`.
 
 ### 1.2 Kết quả chạy thật
 
-`POST /ask?question=Hello` trả **200**. Gửi riêng JSON `{"question":"Hello"}` trả **422** vì bản develop nhận query. Bản production trả `/health` **200**, `/ready` **200**. Xem [lesson-checks.json](reports/lesson-checks.json).
+`POST /ask?question=Hello` trả **200** với body `{"answer": "Agent đang hoạt động tốt! (mock response) Hỏi thêm câu hỏi đi nhé."}`. Gửi riêng JSON `{"question":"Hello"}` không có query param trả **422** vì bản develop nhận `question` qua query. Bản production trả `/health` **200** (`{"status": "ok", ...}`) và `/ready` **200** (`{"ready": true}`). Xem [lesson-checks.json](reports/lesson-checks.json).
 
 ### 1.3 So sánh
 
@@ -77,7 +84,42 @@ Service config mô tả port, tài nguyên, concurrency, scale và probes; secre
 
 API key kiểm tra shared secret ở `X-API-Key`; JWT mang thông tin định danh/role/expiry và chữ ký để server xác minh mà không tra session DB ở mỗi request. JWT vẫn cần bảo vệ signing secret, kiểm tra thời hạn và có phương án thu hồi khi cần.
 
-Kết quả thật: thiếu API key **401**, key hợp lệ **200**; thiếu JWT **401**. Đăng nhập mẫu `student`, gửi 12 request: **10 lần 200, 2 lần 429**. Token không được lưu vào báo cáo. Xem [gateway-http.txt](reports/gateway-http.txt) và [lesson-checks.json](reports/lesson-checks.json).
+Kết quả thật: thiếu API key **401**, key hợp lệ **200**; thiếu JWT **401**. Đăng nhập mẫu `student` (`POST /auth/token`), gửi vòng lặp 12 request kèm `Authorization: Bearer <REDACTED_JWT>`: **10 lần đầu 200, từ lần 11–12 trả 429**. Token đã được che. Xem đầy đủ trong [gateway-http.txt](reports/gateway-http.txt) và [lesson-checks.json](reports/lesson-checks.json):
+
+```http
+# 1) Thiếu API key / thiếu JWT -> 401 Unauthorized
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+
+{"detail":"Missing API key. Include header: X-API-Key: <your-key>"}
+
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+
+{"detail":"Authentication required. Include: Authorization: Bearer <token>"}
+
+# 2) Có JWT hợp lệ (request 1..10 với tài khoản student, giới hạn 10 req/phút) -> 200 OK
+HTTP/1.1 200 OK
+date: Thu, 26 Nov 2026 08:16:10 GMT
+server: uvicorn
+content-length: 196
+content-type: application/json
+
+{"question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","usage":{"requests_remaining":9,"budget_remaining_usd":1.9e-05}}
+
+# 3) Vượt ngưỡng rate limit (request 11..12) -> 429 Too Many Requests
+HTTP/1.1 429 Too Many Requests
+date: Thu, 26 Nov 2026 08:16:11 GMT
+server: uvicorn
+x-ratelimit-limit: 10
+x-ratelimit-remaining: 0
+x-ratelimit-reset: 1795681032
+retry-after: 59
+content-length: 98
+content-type: application/json
+
+{"detail":{"error":"Rate limit exceeded","limit":10,"window_seconds":60,"retry_after_seconds":59}}
+```
 
 Role `admin` chọn limiter riêng 100 request/phút, còn `student` dùng 10 request/phút. Admin vẫn chịu giới hạn và cost guard; đây là phân quyền theo role trong mẫu Part 4.
 
