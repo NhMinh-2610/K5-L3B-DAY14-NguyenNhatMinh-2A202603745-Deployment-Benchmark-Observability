@@ -1,5 +1,5 @@
 {
-  "git_candidate_files_scanned": 278,
+  "git_candidate_files_scanned": 284,
   "python_files_parsed": 47,
   "protected_inputs": [
     {
@@ -64,11 +64,22 @@
     "prometheus-alert-firing": {
       "width": 1706,
       "height": 710
+    },
+    "dashboard": {
+      "width": 1706,
+      "height": 772
+    },
+    "running": {
+      "width": 1706,
+      "height": 772
+    },
+    "test": {
+      "width": 1706,
+      "height": 772
     }
   },
-  "cloud_screenshots_pending": [
-    "dashboard.png",
-    "running.png",
-    "test.png"
-  ]
+  "cloud_screenshots_pending": [],
+  "cloud_api_key_found_in_git_candidates": false,
+  "public_url": "https://day14-agent-production-7ac0c80f.up.railway.app",
+  "public_url_checks_passed": true
 }
