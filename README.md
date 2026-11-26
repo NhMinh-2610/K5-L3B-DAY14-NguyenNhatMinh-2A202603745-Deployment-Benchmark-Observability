@@ -4,6 +4,8 @@
 
 Agent Part 6 đã được triển khai trong `06-lab-complete/`; bằng chứng local nằm ở `reports/`, CSV scaling ở `benchmark-results/`, ảnh ở `screenshots/`. Trạng thái deploy cloud được ghi riêng trong `DEPLOYMENT.md`.
 
+Nền tảng cloud hiện chọn **Railway**. Agent dùng Root Directory `/06-lab-complete`, Dockerfile `Dockerfile`, healthcheck `/health` và Redis riêng cùng project. Service Railway mới không dùng được `railway.toml`; giữ file cho hợp đồng lab, cấu hình deployment thực tế qua Settings hoặc IaC. Xem [tài liệu Railway](https://docs.railway.com/config-as-code).
+
 Trong terminal Debian WSL2, kích hoạt venv đã chuẩn bị bằng `source ~/.venvs/day14/bin/activate`. Từ `06-lab-complete/`, chạy `python check_production_ready.py` để tự kiểm tra đầy đủ khi Docker Desktop đang hoạt động. Các runner trong `scripts/` thu thập bằng chứng thật; đọc phần usage trước khi chạy lại để giữ baseline cũ.
 
 > Đưa agent lên cloud, đo xem nó nhanh và đúng tới đâu, rồi giám sát nó khi chạy thật.

@@ -1,3 +1,5 @@
+# Legacy config retained for the lab checker. New services use Settings or IaC.
+# https://docs.railway.com/config-as-code
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"

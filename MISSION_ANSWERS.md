@@ -51,7 +51,9 @@ Nginx là cổng vào; agent chạy API; Redis dành cho state/cache; Qdrant dà
 
 ## Part 3 — Cloud Deployment
 
-Nền tảng chọn: **Render**, agent lấy source ở `06-lab-complete/`. Blueprint có web service và Key Value cùng region; `REDIS_URL` tham chiếu private connection string, API key được Render sinh ngẫu nhiên. Trạng thái URL và ảnh deploy được ghi riêng trong [DEPLOYMENT.md](DEPLOYMENT.md); chưa có URL thì không đánh dấu đã deploy.
+Nền tảng chọn: **Railway**, đổi từ Render theo yêu cầu người học. Agent lấy source ở `06-lab-complete/`, Redis là service riêng cùng project; `REDIS_URL` dùng reference variable và API key riêng cho cloud. Trạng thái URL và ảnh deploy ghi trong [DEPLOYMENT.md](DEPLOYMENT.md); chưa có URL thì không đánh dấu đã deploy.
+
+Theo [tài liệu Railway hiện tại](https://docs.railway.com/config-as-code), service mới không dùng được Config as Code cũ. Giữ `railway.toml` cho checker; deployment mới cấu hình Docker/root directory/healthcheck trong Settings hoặc IaC. `render.yaml` giữ để so sánh và làm nền tảng thay thế.
 
 | Railway TOML | Render YAML |
 |---|---|
@@ -180,7 +182,7 @@ Các số đo, trace và thí nghiệm chi tiết nằm trong [BENCHMARK_REPORT.
 
 ### 2026-11-26 — Codex
 
-- Hỏi: lập kế hoạch theo rubric, giải thích từng phần; chuẩn bị WSL nhẹ; đọc kế hoạch và thực hiện lab; chọn Render cho cloud.
+- Hỏi: lập kế hoạch và giải thích lab; chuẩn bị WSL nhẹ; thực hiện lab; ban đầu chọn Render, sau đổi sang Railway và yêu cầu hoàn tất cloud, ảnh, tài liệu.
 - Nhận: hướng dẫn, triển khai Part 6, bổ sung metric/JWT/HPA, runner thu thập bằng chứng và báo cáo. AI trực tiếp chạy checker, API mẫu, load test, eval và các bước Docker ghi trong report.
 - Tự kiểm tra của AI: lưu đầu ra thật trong `reports/`, giữ nguyên checker/dataset, kiểm tra lỗi theo từng chặng. Lần push đầu bị kiểm duyệt tự động chặn; ngày 2026-11-26 người học đã yêu cầu rõ việc commit/push lên repo cá nhân.
 - Người học: chưa có xác nhận đã tự sửa/tự chạy. Cần tự đọc, kiểm tra lại và giải thích code/số liệu trước khi nộp; không ghi nhận thay người học.
