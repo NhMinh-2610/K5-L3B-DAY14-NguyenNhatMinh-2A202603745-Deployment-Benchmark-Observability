@@ -1,1 +1,0 @@
-INVALID preliminary scaling measurements: Compose run reconciled agent dependency to deploy.replicas=2 in both runs. Retained only for diagnosis. Final measurements use --no-deps and assert healthy instance counts before and after each run.

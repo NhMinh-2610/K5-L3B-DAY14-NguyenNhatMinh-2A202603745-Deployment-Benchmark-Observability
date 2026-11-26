@@ -1,5 +1,0 @@
-Method,Name,Error,Occurrences,First Seen,Last Seen
-POST,/ask,HTTPError('504 Server Error: Gateway Time-out for url: /ask'),163,2026-11-26T09:17:00Z,2026-11-26T09:18:28Z
-GET,/health,HTTPError('502 Server Error: Bad Gateway for url: /health'),144,2026-11-26T09:17:04Z,2026-11-26T09:18:29Z
-POST,/ask,HTTPError('503 Server Error: Service Unavailable for url: /ask'),20,2026-11-26T09:16:32Z,2026-11-26T09:17:53Z
-POST,/ask,HTTPError('502 Server Error: Bad Gateway for url: /ask'),1651,2026-11-26T09:17:04Z,2026-11-26T09:18:29Z

@@ -1,6 +1,0 @@
-NAME                       IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
-k5-day14-scaling-agent-1   k5-day14-scaling-agent   "python -m uvicorn a…"   agent     24 seconds ago   Up 10 seconds (healthy)   8000/tcp
-k5-day14-scaling-agent-2   k5-day14-scaling-agent   "python -m uvicorn a…"   agent     24 seconds ago   Up 9 seconds (healthy)    8000/tcp
-k5-day14-scaling-agent-3   k5-day14-scaling-agent   "python -m uvicorn a…"   agent     24 seconds ago   Up 9 seconds (healthy)    8000/tcp
-k5-day14-scaling-nginx-1   nginx:alpine             "/docker-entrypoint.…"   nginx     24 seconds ago   Up 8 seconds              0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
-k5-day14-scaling-redis-1   redis:7-alpine           "docker-entrypoint.s…"   redis     25 seconds ago   Up 21 seconds (healthy)   6379/tcp

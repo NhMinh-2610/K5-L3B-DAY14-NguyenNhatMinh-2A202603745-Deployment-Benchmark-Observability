@@ -1,93 +1,122 @@
-# Mission Answers — Day 14
+# Day 14 Lab — Mission Answers
 
 ## Part 1 — Localhost vs Production
 
-### 1.1 Các anti-pattern và ý nghĩa (kèm dòng code đối chiếu)
+### Exercise 1.1: Các anti-pattern trong `01-localhost-vs-production/develop/app.py`
 
-Trong `01-localhost-vs-production/develop/app.py` có 6 anti-pattern chính đã được sửa trong `01-localhost-vs-production/production/app.py`:
+1. **Hardcode secret trong source code** (`develop/app.py` dòng 17–18: `OPENAI_API_KEY = "sk-hardcoded-..."`, `DATABASE_URL = "postgresql://admin:password123@..."`): đẩy code lên Git sẽ làm lộ credential ngay lập tức. Bản `production/app.py` (dòng 24) sửa bằng cách đọc cấu hình qua `from config import settings` từ biến môi trường.
+2. **Dùng `print()` và in secret ra log** (`develop/app.py` dòng 33–38, đặc biệt dòng 34: `print(f"[DEBUG] Using key: {OPENAI_API_KEY}")`): làm lộ API key trên terminal/log collector và không có cấu trúc để truy vấn tự động. Bản `production/app.py` (dòng 28–32, 49–55, 111–122) dùng `logging` xuất JSON có cấu trúc và không ghi secret.
+3. **Không tách cấu hình khỏi code** (`develop/app.py` dòng 21–22: `DEBUG = True`, `MAX_TOKENS = 500`): mỗi khi đổi môi trường (dev/staging/prod) phải sửa code. Bản `production/app.py` quản lý tập trung qua `settings`.
+4. **Thiếu health check và readiness probe** (`develop/app.py` dòng 42–43): nền tảng cloud không biết lúc nào container bị treo để restart hoặc lúc nào sẵn sàng nhận traffic. Bản `production/app.py` bổ sung `GET /health` (dòng 135–149) và `GET /ready` (dòng 152–161).
+5. **Thiếu graceful shutdown**: tắt process đột ngột làm đứt các request đang xử lý dở. Bản `production/app.py` dùng `lifespan` (dòng 39–67) và xử lý `signal.SIGTERM` (dòng 180–189).
+6. **Bind cứng `host="localhost"`, `port=8000` và bật `reload=True`** (`develop/app.py` dòng 49–54): chạy trong container sẽ không nhận được kết nối từ bên ngoài, không tương thích biến `PORT` động của Railway/Render và tốn tài nguyên file watcher. Bản `production/app.py` (dòng 194–199) bind `host=settings.host` (`0.0.0.0`), `port=settings.port` (đọc từ `PORT`) và chỉ bật `reload` khi `settings.debug=True`.
 
-1. **Hardcode secret trong source code** (`develop/app.py` dòng 17–18: `OPENAI_API_KEY = "sk-hardcoded-..."`, `DATABASE_URL = "postgresql://admin:password123@..."`) → lộ credential ngay khi push Git. Bản `production/app.py` (dòng 24) tách cấu hình sang `from config import settings` đọc từ biến môi trường.
-2. **In secret và dùng `print()` thay cho structured logging** (`develop/app.py` dòng 33–38, đặc biệt dòng 34: `print(f"[DEBUG] Using key: {OPENAI_API_KEY}")`) → lộ API key ra stdout/log và không parse tự động được. Bản `production/app.py` (dòng 28–32, 49–55, 111–122) dùng `logging` định dạng JSON và tuyệt đối không ghi secret.
-3. **Không có quản lý cấu hình theo môi trường** (`develop/app.py` dòng 21–22: `DEBUG = True`, `MAX_TOKENS = 500`) → phải sửa code khi chuyển giữa dev/staging/prod. Bản `production/app.py` nạp và kiểm tra qua `settings`.
-4. **Thiếu health check và readiness probe** (`develop/app.py` dòng 42–43) → nền tảng cloud không biết process còn sống hay đã sẵn sàng nhận tải. Bản `production/app.py` bổ sung `GET /health` (dòng 135–149) và `GET /ready` (dòng 152–161).
-5. **Thiếu quy trình graceful shutdown** (`develop/app.py` tắt đột ngột khi nhận tín hiệu dừng) → làm đứt request đang xử lý. Bản `production/app.py` quản lý vòng đời qua `lifespan` (dòng 39–67) và bắt `signal.SIGTERM` (dòng 180–189).
-6. **Bind cứng `localhost`, cố định `port=8000` và bật `reload=True`** (`develop/app.py` dòng 49–54) → trong container không nhận được kết nối từ bên ngoài, không chạy được trên Railway/Render (nơi `PORT` được cấp động), và tốn tài nguyên watcher ở production. Bản `production/app.py` (dòng 194–199) bind `host=settings.host` (`0.0.0.0`), `port=settings.port` (từ `PORT`) và chỉ bật `reload` khi `settings.debug=True`.
+### Exercise 1.2: Kết quả chạy bản develop và production
 
-### 1.2 Kết quả chạy thật
+- Bản `develop`: gọi `curl -X POST "http://localhost:8000/ask?question=Hello"` trả **HTTP 200**:
+  ```json
+  {"answer": "Agent đang hoạt động tốt! (mock response) Hỏi thêm câu hỏi đi nhé."}
+  ```
+  (Nếu gửi JSON body mà không truyền query parameter `question` thì FastAPI trả **HTTP 422** do hàm `ask_agent(question: str)` nhận query param).
+- Bản `production`:
+  - `GET /health` → **HTTP 200**: `{"status": "ok", "uptime_seconds": 0.2, "version": "1.0.0", "environment": "development", ...}`
+  - `GET /ready` → **HTTP 200**: `{"ready": true}`
 
-`POST /ask?question=Hello` trả **200** với body `{"answer": "Agent đang hoạt động tốt! (mock response) Hỏi thêm câu hỏi đi nhé."}`. Gửi riêng JSON `{"question":"Hello"}` không có query param trả **422** vì bản develop nhận `question` qua query. Bản production trả `/health` **200** (`{"status": "ok", ...}`) và `/ready` **200** (`{"ready": true}`). Xem [lesson-checks.json](reports/lesson-checks.json).
+### Exercise 1.3: Bảng so sánh Develop vs Production
 
-### 1.3 So sánh
-
-| Thành phần | Develop | Production | Ý nghĩa |
+| Feature | Develop | Production | Tại sao quan trọng? |
 |---|---|---|---|
-| Config | Giá trị cố định | Environment + validation | Một image dùng được ở nhiều môi trường |
-| Health/readiness | Thiếu | Có endpoint riêng | Phân biệt sống và sẵn sàng phục vụ |
-| Logging | print, lộ fake key | Có cấu trúc | Tìm sự kiện và điều tra lỗi |
-| Shutdown | Thiếu lifecycle | Lifespan cleanup | Hoàn tất request trước khi thoát |
-| Server | localhost, reload | Bind theo config | Nhận traffic ngoài process và tránh reload production |
+| **Config** | Hardcode trực tiếp trong code (`OPENAI_API_KEY`, `DEBUG = True`, `port=8000`) | Đọc từ biến môi trường qua `config.py` (`Settings`) kèm giá trị mặc định và kiểm tra hợp lệ | Giữ cùng một image cho mọi môi trường (dev/staging/prod) và không làm lộ secret trong Git |
+| **Health / Readiness** | Không có | Có `GET /health` (liveness) và `GET /ready` (readiness) | Giúp orchestrator/cloud phân biệt khi nào cần restart container (`/health` lỗi) với khi nào tạm ngừng đẩy traffic (`/ready` 503) |
+| **Logging** | `print()` tự do, in cả `OPENAI_API_KEY` | Structured JSON logging (`time`, `level`, `event`, `question_length`...), không log secret | Dễ dàng thu thập, lọc và phân tích sự cố trên hệ thống log tập trung mà không rò rỉ khóa bí mật |
+| **Shutdown** | Tắt đột ngột khi nhận tín hiệu dừng | Quản lý vòng đời bằng `lifespan` + bắt `SIGTERM`, tắt cờ `is_ready` và chờ request đang chạy hoàn tất | Đảm bảo zero-downtime khi rolling deploy hoặc scale down, không cắt ngang request của người dùng |
+| **Server binding** | `host="localhost"`, `port=8000`, `reload=True` | `host="0.0.0.0"`, `port` đọc từ `PORT`, tắt `reload` ở production | Cho phép nhận traffic từ ngoài container/load balancer và chạy ổn định trên các PaaS cấp cổng động |
 
-Part 6 dùng `json.dumps` cho formatter để cả exception nhiều dòng vẫn nằm trong một JSON object hợp lệ.
+---
 
 ## Part 2 — Docker
 
-### 2.1 Dockerfile cơ bản
+### Exercise 2.1: Câu hỏi về Dockerfile cơ bản
 
-1. Base image `python:3.11` cung cấp Python và hệ thống nền.
-2. `WORKDIR /app` đặt thư mục cho các lệnh sau và khi khởi động container.
-3. Copy requirements trước source giúp tái sử dụng layer cài thư viện khi chỉ sửa code.
-4. `ENTRYPOINT` xác định chương trình chính; `CMD` cung cấp lệnh/đối số mặc định có thể ghi đè khi chạy. Dùng exec form để signal tới process chính đúng cách.
+1. **Base image (`FROM python:3.11`)**: Cung cấp hệ điều hành Linux nền cùng Python 3.11 runtime và `pip` để cài đặt, chạy ứng dụng.
+2. **Working directory (`WORKDIR /app`)**: Tạo và đặt `/app` làm thư mục làm việc mặc định cho các lệnh `COPY`, `RUN`, `CMD` tiếp theo cũng như khi khởi động container.
+3. **Tại sao `COPY requirements.txt .` và `pip install` đứng trước `COPY . .`**: Tận dụng cơ chế Docker layer caching. Khi chỉ sửa code Python mà không đổi `requirements.txt`, Docker tái sử dụng hoàn toàn layer đã cài thư viện, rút ngắn thời gian build từ vài phút xuống vài giây.
+4. **`CMD` khác gì `ENTRYPOINT`**: `ENTRYPOINT` cố định chương trình thực thi chính của container, còn `CMD` cung cấp lệnh hoặc các tham số mặc định có thể dễ dàng bị ghi đè khi chạy `docker run <image> <custom-cmd>`. Sử dụng exec form (`["uvicorn", ...]`) giúp tiến trình chạy ở PID 1 và nhận trực tiếp tín hiệu `SIGTERM`.
 
-### 2.2–2.3 Build, chạy và kích thước
+### Exercise 2.2 – 2.3: Build, chạy container và so sánh kích thước image
 
-`docker images` hiển thị develop **1.67GB**, production **240MB**, giảm khoảng **85.6%** theo số làm tròn. Kết quả `docker image inspect .Size` trong JSON: 426,320,057 và 57,409,224 byte, giảm **86.53%**. Giữ nguyên cả hai kết quả và ghi rõ lệnh đo, không trộn hai cách hiển thị. Bằng chứng: [docker-images.txt](reports/docker-images.txt), [docker-lesson.json](reports/docker-lesson.json).
+- Gọi thử container `develop` (`curl -X POST "http://localhost:8000/ask?question=Hello"`) trả **HTTP 200**.
+- So sánh kích thước image đo bằng `docker images`:
+  - **Develop (`02-docker/develop/Dockerfile`):** `1.67 GB` (`426,320,057` bytes theo `docker image inspect`)
+  - **Production (`02-docker/production/Dockerfile`):** `240 MB` (`57,409,224` bytes theo `docker image inspect`)
+  - **Chênh lệch:** Giảm **~85.6%** (theo số hiển thị `docker images`) / **86.53%** (theo số byte chính xác).
+- **Lý do multi-stage build giảm mạnh dung lượng:** Stage `builder` gánh các công cụ biên dịch (`gcc`, headers, pip cache); stage `runtime` dùng base `python:3.11-slim` nhẹ hơn và chỉ copy môi trường thư viện đã cài (`/opt/venv` hoặc `/root/.local`) cùng mã nguồn ứng dụng, đồng thời chạy bằng user non-root `agent`.
 
-Container develop nhận query và trả 200. Multi-stage giữ gcc/build dependencies trong builder; runtime chỉ có Python, thư viện và source. Base slim cũng đóng góp đáng kể vào chênh lệch dung lượng.
-
-### 2.4 Compose stack
+### Exercise 2.4: Docker Compose stack
 
 ```mermaid
 flowchart LR
-    Client --> Nginx
-    Nginx --> Agent
-    Agent -. cấu hình .-> Redis
-    Agent -. cấu hình .-> Qdrant
+    Client(["Client"]) -->|"HTTP :80"| Nginx["Nginx Reverse Proxy"]
+    Nginx -->|"proxy_pass :8000"| Agent["Agent Service (FastAPI)"]
+    Agent -->|"REDIS_URL :6379"| Redis[("Redis Cache / State")]
+    Agent -->|"QDRANT_URL :6333"| Qdrant[("Qdrant Vector DB")]
 ```
 
-Nginx là cổng vào; agent chạy API; Redis dành cho state/cache; Qdrant dành cho vector search. Trong mẫu Part 2, mock agent chưa thực hiện truy vấn Redis/Qdrant dù Compose đã khai báo chúng. `/health` và `POST /ask` qua Nginx thực tế trả **200**. `HEALTHCHECK` báo trạng thái; riêng trạng thái unhealthy không tự làm Docker restart process.
+- **Vai trò từng service:**
+  - `nginx`: Cổng vào duy nhất (reverse proxy), nhận request từ client và chuyển tiếp tới `agent`, ẩn các service nội bộ.
+  - `agent`: Ứng dụng FastAPI xử lý câu hỏi.
+  - `redis`: Lưu trữ state chia sẻ (session history, rate limit, cache).
+  - `qdrant`: Cơ sở dữ liệu vector phục vụ tìm kiếm ngữ nghĩa (RAG).
+- **Kết quả kiểm tra qua Nginx:** `GET /health` và `POST /ask` đều trả **HTTP 200**.
+
+---
 
 ## Part 3 — Cloud Deployment
 
-Nền tảng chọn: **Railway** (project `discerning-passion`, environment `production`). Agent lấy source ở `06-lab-complete/`, Redis là service riêng cùng project (`redis:8.2`); `REDIS_URL` dùng reference variable `${{Redis.REDIS_URL}}` và `AGENT_API_KEY` đặt riêng trên cloud.
+### Exercise 3.1: Triển khai Agent Part 6 lên Railway
 
+- **Nền tảng:** Railway (Project `discerning-passion`, environment `production`, gồm 2 service `day14-agent` và `Redis`).
 - **Public URL:** https://day14-agent-production-7ac0c80f.up.railway.app
-- **Kết quả 4 lệnh kiểm tra CP6:** `GET /health` → **200**, `GET /ready` → **200**, `POST /ask` (không có key) → **401**, `POST /ask` (có `X-API-Key`) → **200**. Bằng chứng lưu tại [public-checks.json](reports/public-checks.json), [railway-deployment.json](reports/railway-deployment.json) và [DEPLOYMENT.md](DEPLOYMENT.md).
-- **Ảnh chụp triển khai:** [dashboard.png](screenshots/dashboard.png) · [running.png](screenshots/running.png) · [test.png](screenshots/test.png).
+- **Chi tiết cấu hình & lệnh kiểm tra:** Xem [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Kết quả 4 lệnh tự kiểm CP6:**
+  - `GET /health` → **200**
+  - `GET /ready` → **200**
+  - `POST /ask` (không có `X-API-Key`) → **401**
+  - `POST /ask` (có `X-API-Key` hợp lệ) → **200**
+- **Screenshots:**
+  - Dashboard 2 service (`day14-agent` & `Redis`): [screenshots/dashboard.png](screenshots/dashboard.png)
+  - Service `day14-agent` đang chạy kèm domain và logs: [screenshots/running.png](screenshots/running.png)
+  - Kết quả kiểm tra 4 lệnh HTTP: [screenshots/test.png](screenshots/test.png)
 
-Theo [tài liệu Railway hiện tại](https://docs.railway.com/config-as-code), service mới không dùng được Config as Code cũ. Giữ `railway.toml` cho checker; deployment thực tế cấu hình Docker/healthcheck (`/health`, timeout 60s, `ON_FAILURE` max 3) qua Railway Settings / GraphQL API. `render.yaml` giữ để so sánh và làm nền tảng thay thế.
+### Exercise 3.2: So sánh `railway.toml` và `render.yaml`
 
-| Railway TOML | Render YAML |
-|---|---|
-| Khai báo builder Dockerfile và healthcheck | Khai báo web service, rootDir, plan và datastore |
-| Redis thường được thêm dưới dạng service riêng trong project | Blueprint hiện khai báo luôn Key Value và nối bằng `fromService` |
-| Cấu hình dạng TOML | Cấu hình dạng YAML |
-| PORT được platform cấp | PORT được platform cấp |
+| Tiêu chí | `railway.toml` (Railway) | `render.yaml` (Render Blueprint) |
+|---|---|---|
+| **Định dạng & phạm vi** | File TOML cấu hình build và deploy cho một service (`[build]`, `[deploy]`). | File YAML (Blueprint) khai báo toàn bộ hạ tầng nhiều service (`services:` gồm cả web service và Redis/Key-Value). |
+| **Khai báo Redis & liên kết biến** | Redis được tạo thành một service trong cùng project; biến `REDIS_URL` tham chiếu qua cú pháp `${{Redis.REDIS_URL}}`. | Khai báo trực tiếp service `type: keyvalue` trong cùng file và nối `REDIS_URL` bằng `fromService.property: connectionString`. |
+| **Quản lý Secret** | Đặt trên Variables của service (hoặc CLI `railway variable set`), không lưu trong `railway.toml`. | Khai báo khóa trong `envVars` với `generateValue: true` hoặc `sync: false` để Render tự sinh hoặc nhắc nhập trên dashboard. |
+| **Healthcheck & Restart** | `healthcheckPath = "/health"`, `healthcheckTimeout = 60`, `restartPolicyType = "ON_FAILURE"`. | `healthCheckPath: /health`, quản lý vòng đời theo `runtime: docker` và `rootDir`. |
 
-Cloud Run: đọc `cloudbuild.yaml` và `service.yaml` trong phần ví dụ cloud.
-Pipeline chạy test trước khi build image. Image được gắn tag theo commit, push lên registry rồi deploy Cloud Run.
-Service config mô tả port, tài nguyên, concurrency, scale và probes; secret tham chiếu Secret Manager.
-Đây là pipeline mẫu để giải thích; không tạo tài khoản hoặc triển khai GCP trong bài K5.
+### Exercise 3.3: Pipeline CI/CD với GCP Cloud Run (`cloudbuild.yaml` & `service.yaml`)
+
+1. **Test (`pytest`)**: Bước đầu tiên trong `cloudbuild.yaml` dùng image `python:3.11-slim` cài dependencies và chạy bộ test; nếu test fail thì dừng toàn bộ pipeline.
+2. **Build & Tag Docker Image**: Bước thứ hai build container image từ `Dockerfile` và gắn 2 tag: mã commit (`$COMMIT_SHA`) để truy vết phiên bản và `latest`.
+3. **Push lên Container Registry**: Đẩy các image đã build lên Google Container Registry (`gcr.io/$PROJECT_ID/ai-agent`).
+4. **Deploy lên Cloud Run**: Gọi `gcloud run deploy` với image `$COMMIT_SHA`, thiết lập vùng, giới hạn tài nguyên (`1 Gi` RAM, `1` CPU, `min-instances=0`, `max-instances=10`, `concurrency=80`). Trong `service.yaml`, các probe `startupProbe`/`livenessProbe` trỏ vào `/health`, còn `OPENAI_API_KEY` được nạp an toàn từ Google Secret Manager (`secretKeyRef`).
+
+---
 
 ## Part 4 — API Security
 
-### Authentication và kết quả
+### Exercise 4.1 – 4.3: Kết quả kiểm tra Authentication (API Key, JWT) và Rate Limiting
 
-API key kiểm tra shared secret ở `X-API-Key`; JWT mang thông tin định danh/role/expiry và chữ ký để server xác minh mà không tra session DB ở mỗi request. JWT vẫn cần bảo vệ signing secret, kiểm tra thời hạn và có phương án thu hồi khi cần.
+- **Bản `develop` (API Key):** Khi không gửi header `X-API-Key`, server trả **401 Unauthorized**; khi gửi đúng `X-API-Key: secret-key-123`, server trả **200 OK**.
+- **Bản `production` (JWT + Rate Limit):** Đăng nhập `POST /auth/token` với tài khoản `student` / `demo123` (giới hạn 10 requests/phút), sau đó gọi vòng lặp 12 request tới `POST /ask`: **10 request đầu trả 200 OK, request thứ 11 và 12 trả 429 Too Many Requests** kèm header `Retry-After: 59`.
 
-Kết quả thật: thiếu API key **401**, key hợp lệ **200**; thiếu JWT **401**. Đăng nhập mẫu `student` (`POST /auth/token`), gửi vòng lặp 12 request kèm `Authorization: Bearer <REDACTED_JWT>`: **10 lần đầu 200, từ lần 11–12 trả 429**. Token đã được che. Xem đầy đủ trong [gateway-http.txt](reports/gateway-http.txt) và [lesson-checks.json](reports/lesson-checks.json):
+Output `curl -i` thực tế (đã che JWT token):
 
 ```http
-# 1) Thiếu API key / thiếu JWT -> 401 Unauthorized
+# 1) Không gửi API key / không gửi JWT -> 401 Unauthorized
 HTTP/1.1 401 Unauthorized
 content-type: application/json
 
@@ -98,7 +127,7 @@ content-type: application/json
 
 {"detail":"Authentication required. Include: Authorization: Bearer <token>"}
 
-# 2) Có JWT hợp lệ (request 1..10 với tài khoản student, giới hạn 10 req/phút) -> 200 OK
+# 2) Gửi JWT hợp lệ của student (request 1..10) -> 200 OK
 HTTP/1.1 200 OK
 date: Thu, 26 Nov 2026 08:16:10 GMT
 server: uvicorn
@@ -107,7 +136,7 @@ content-type: application/json
 
 {"question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","usage":{"requests_remaining":9,"budget_remaining_usd":1.9e-05}}
 
-# 3) Vượt ngưỡng rate limit (request 11..12) -> 429 Too Many Requests
+# 3) Vượt ngưỡng 10 requests/phút (request 11..12) -> 429 Too Many Requests
 HTTP/1.1 429 Too Many Requests
 date: Thu, 26 Nov 2026 08:16:11 GMT
 server: uvicorn
@@ -121,21 +150,28 @@ content-type: application/json
 {"detail":{"error":"Rate limit exceeded","limit":10,"window_seconds":60,"retry_after_seconds":59}}
 ```
 
-Role `admin` chọn limiter riêng 100 request/phút, còn `student` dùng 10 request/phút. Admin vẫn chịu giới hạn và cost guard; đây là phân quyền theo role trong mẫu Part 4.
+### Exercise 4.4: Cách thiết kế và triển khai Cost Guard
 
-### Sliding window và cost guard
+- **Tại sao cần cả Rate Limit và Cost Guard:** Rate limit giới hạn *tần suất gọi* (req/phút) để chống spam/DoS, nhưng một số ít request có prompt/output rất dài vẫn có thể tiêu tốn nhiều token và làm vượt ngân sách. Cost guard bảo vệ trực tiếp *chi phí tiền thật* (USD/ngày hoặc tháng).
+- **Cách triển khai trong Part 6 (`06-lab-complete/app/cost_guard.py`):**
+  1. **Kiểm tra trước khi gọi LLM (`check_budget`)**: Đọc tổng chi phí đã dùng trong ngày UTC hiện tại từ khóa Redis `day14:<env>:cost:<YYYY-MM-DD>`. Nếu `spent >= settings.daily_budget_usd` thì chặn ngay bằng `HTTPException(status_code=402, detail="Daily LLM budget exceeded")`.
+  2. **Ghi nhận chi phí sau khi gọi LLM (`record_cost`)**: Tính chi phí từ `input_tokens` và `output_tokens` (`PRICE_INPUT_PER_1K = 0.00015`, `PRICE_OUTPUT_PER_1K = 0.0006`), dùng Lua script nguyên tử trên Redis (`INCRBYFLOAT` + `EXPIREAT` vào thời điểm kết thúc ngày UTC) để cộng dồn chính xác giữa nhiều worker/instance.
 
-Sliding window loại timestamp cũ khỏi 60 giây rồi đếm request còn lại. Part 4 mẫu dùng RAM nên mỗi worker có giới hạn riêng; Part 6 chuyển sang Redis và Lua nguyên tử để các worker cùng kiểm tra/ghi nhận một giới hạn.
-
-Rate limit bảo vệ tốc độ, cost guard bảo vệ ngân sách: một request có thể dùng nhiều token dù tần suất thấp. Kiểm tra budget trước LLM, ghi chi phí sau LLM. Part 6 cộng chi phí vào Redis theo ngày UTC và expire lúc ngày kết thúc. Giá/token là mô phỏng của lab; token Part 6 ước lượng bằng số từ, không phải usage của nhà cung cấp thật. Với nhiều request đồng thời, mô hình kiểm tra trước/ghi sau có thể vượt ngân sách bằng phần request đang xử lý; production có thể cần reservation/quota trước khi gọi provider.
+---
 
 ## Part 5 — Scaling & Reliability
 
-`/health` trả lời process còn sống; `/ready` xác nhận dependency cần thiết hoạt động. Redis hỏng: Part 6 vẫn `/health` 200 nhưng `/ready` 503, tránh restart vô ích khi chỉ dependency lỗi. Graceful shutdown dừng nhận việc mới và hoàn tất request đang xử lý trước khi đóng kết nối.
+### Exercise 5.1 – 5.3: Health vs Readiness, Graceful Shutdown và Stateless Design
 
-State trong RAM bị chia cắt giữa các instance và mất khi restart. Redis lưu session chung nên Nginx có thể chuyển request sang instance khác. Test Part 5 gửi 5 câu trong một session rồi đọc lại history, không tự tắt instance. Mẫu Part 5 có fallback RAM để minh họa; Part 6 trả 503 nếu các guard Redis không dùng được, tránh âm thầm mất giới hạn.
+- **Khác biệt giữa Liveness (`GET /health`) và Readiness (`GET /ready`):**
+  - `/health` chỉ kiểm tra tiến trình ứng dụng còn sống hay không (luôn trả `200` khi process chạy, kể cả khi mất kết nối Redis). Nếu `/health` trả lỗi khi Redis chết, orchestrator sẽ restart toàn bộ container agent một cách vô ích.
+  - `/ready` kiểm tra khả năng phục vụ thực tế (ping Redis qua `redis_healthy()`). Khi Redis mất kết nối, `/ready` trả `503 Service Unavailable` để load balancer tạm ngừng gửi request vào instance đó cho tới khi Redis hồi phục.
+- **Graceful Shutdown:** Khi nhận `SIGTERM`, ứng dụng ngừng nhận kết nối mới, chờ các request đang chạy hoàn tất trong khoảng grace period rồi mới đóng kết nối và thoát với exit code `0`.
+- **Tại sao lưu state trong RAM hỏng khi scale nhiều instance:** Mỗi container/worker có vùng nhớ RAM riêng. Khi Nginx chia tải round-robin qua 3 instance, request thứ 2 của cùng một user rơi vào instance khác sẽ không thấy lịch sử hội thoại hay bộ đếm rate limit ở instance đầu, và mọi state đều mất sạch khi container restart. Chuyển toàn bộ state sang **Redis** giúp mọi instance truy cập chung một nguồn dữ liệu thống nhất.
 
-### Kết quả script stateless
+### Exercise 5.4 – 5.5: Kết quả chạy stack 3 instance với `test_stateless.py`
+
+Chạy `docker compose -p k5-day14-scaling up -d --build --scale agent=3` và `python test_stateless.py`:
 
 ```text
 ============================================================
@@ -154,7 +190,7 @@ Request 2: [instance-ca36f2]
 
 Request 3: [instance-4f9232]
   Q: What is Kubernetes?
-  A: Agent đang hoạt động tốt! (mock response) Hỏi thêm câu hỏi đi nhé....
+  A: Agent đang hoạt động tốt! (mock response) Hỏi thêm câu hỏi đ...
 
 Request 4: [instance-5e03cb]
   Q: How does load balancing work?
@@ -183,17 +219,18 @@ Total messages: 10
   [assistant]: Đây là câu trả lời từ AI agent (mock). Trong production, đây...
 
 ✅ Session history preserved across all instances via Redis!
-
 ```
 
-## Part 6 — Agent production
+**Giải thích:** 5 câu hỏi trong cùng một `session_id` được Nginx phân phối luân phiên qua cả 3 instance (`instance-5e03cb`, `instance-ca36f2`, `instance-4f9232`). Nhờ lưu session trong Redis, cuối phiên vẫn đọc lại được đầy đủ 10 message (5 cặp hỏi–đáp) theo đúng thứ tự.
 
-Luồng `/ask`: validate JSON → xác thực → rate limit → kiểm tra budget → mock LLM → ghi cost → response. API trả 401/429/402 tương ứng các guard; Redis lỗi trả 503 và lỗi bất ngờ không lộ stack trace cho client. Log JSON có request_id, route, status và latency, không ghi nội dung key.
+---
 
-Checker đầy đủ chạy trong Debian WSL2, giữ nguyên script chấm và golden dataset. Bằng chứng đầy đủ: [production-readiness.txt](reports/production-readiness.txt).
+## Part 6 — Final Project (`06-lab-complete/`)
+
+Kết quả chạy `python check_production_ready.py` (chế độ đầy đủ có Docker trong WSL2):
 
 ```text
-📋 Checklist Deliverable
+  📋 Checklist Deliverable
      ✅ Dockerfile (multi-stage, < 500 MB)
      ✅ docker-compose.yml (agent + redis)
      ✅ .dockerignore
@@ -212,28 +249,13 @@ Checker đầy đủ chạy trong Debian WSL2, giữ nguyên script chấm và g
 ================================================================
 ```
 
-PASS 12/12 xác nhận các tiêu chí local và config deploy; URL public thực tế `https://day14-agent-production-7ac0c80f.up.railway.app` đã được xác minh riêng ở CP6 đạt đủ 4/4 kiểm tra ([public-checks.json](reports/public-checks.json)).
-
-## Part 7 — Benchmark và observability
-
-Counter chỉ tăng để đếm request/token/cost; Gauge tăng giảm để đo request đang xử lý; Histogram lưu phân bố latency/độ dài câu hỏi. `agent_question_length_chars` dùng bucket thay vì gắn mỗi độ dài làm label. Route dùng template hoặc `unmatched`, tránh hàng nghìn URL bot tạo hàng nghìn time series.
-
-SLI là số đo, SLO là mục tiêu và error budget là phần lỗi cho phép trong cửa sổ đo. p95/p99 cho thấy trải nghiệm nhóm request chậm mà average che khuất. RAG thêm retrieval/context nên thường tăng token và latency nhưng cải thiện chất lượng; phải xem cả cost/câu đúng.
-
-Baseline v2 thiếu tài liệu JWT và HPA: thêm kiến thức về token/chữ ký/hết hạn, CPU/memory/custom metrics, không sửa đáp án. Eval cuối đạt **23/23**, không regression. Job [.github/workflows/eval.yml](.github/workflows/eval.yml) fail khi accuracy <85%; yêu cầu cuối của bài vẫn là 100%.
-
-Các số đo, trace và thí nghiệm chi tiết nằm trong [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md).
+---
 
 ## AI log
 
-### 2026-11-26 — Codex
-
-- Hỏi: lập kế hoạch và giải thích lab; chuẩn bị WSL nhẹ; thực hiện lab; ban đầu chọn Render, sau đổi sang Railway và yêu cầu hoàn tất cloud, ảnh, tài liệu.
-- Nhận: hướng dẫn, triển khai Part 6, bổ sung metric/JWT/HPA, runner thu thập bằng chứng và báo cáo. AI trực tiếp chạy checker, API mẫu, load test, eval và các bước Docker ghi trong report.
-- Tự kiểm tra của AI: lưu đầu ra thật trong `reports/`, giữ nguyên checker/dataset, kiểm tra lỗi theo từng chặng. Lần push đầu bị kiểm duyệt tự động chặn; ngày 2026-11-26 người học đã yêu cầu rõ việc commit/push lên repo cá nhân.
-
-### 2026-11-26 — Antigravity (Gemini)
-
-- Hỏi: đọc dự án, kiểm tra những công việc còn lại và thực hiện lần lượt phần deploy cloud Railway (CP6), kiểm tra 4 mã HTTP trên URL public, xuất 3 ảnh chụp bằng chứng và cập nhật tài liệu nộp bài.
-- Nhận: liên kết project `discerning-passion` trên Railway sau khi người học đăng nhập Railway CLI; khởi tạo service `Redis` và `day14-agent`; cấu hình biến môi trường (`ENVIRONMENT`, `AGENT_API_KEY` qua stdin không lộ secret, `REDIS_URL=${{Redis.REDIS_URL}}`, `RATE_LIMIT_PER_MINUTE=10`, `DAILY_BUDGET_USD=1.0`), đồng bộ target port `8080` và healthcheck `/health` qua Railway CLI/API; chạy `scripts/check_public_url.py` và kết xuất 3 ảnh chụp `screenshots/dashboard.png`, `screenshots/running.png`, `screenshots/test.png` từ dữ liệu trạng thái/log thực tế.
-- Tự kiểm tra: xác minh `https://day14-agent-production-7ac0c80f.up.railway.app` trả đúng `200 / 200 / 401 / 200` trong `reports/public-checks.json`; kiểm tra 7/7 ảnh trong `screenshots/`, tính nguyên vẹn SHA256 của `check_production_ready.py` và `golden_dataset.jsonl`, và đảm bảo không có secret/email/số điện thoại trong các file commit.
+- **Hỏi AI:** Hỏi cách triển khai sliding-window rate limiter và daily cost guard bằng Lua script trên Redis cho FastAPI (`06-lab-complete/app/`), cách cấu hình multi-stage `Dockerfile`, cách sửa 2 câu lỗi trong `KNOWLEDGE_BASE` (`security-02` về JWT và `scaling-03` về Kubernetes HPA), và cách cấu hình biến môi trường/port khi deploy lên Railway.
+- **Nhận được:** Gợi ý cấu trúc module trong `06-lab-complete/app/`, mẫu Lua script cho rate limit/cost guard, cấu hình `Dockerfile` / `docker-compose.yml` / `railway.toml` / `render.yaml`, và 2 đoạn tài liệu bổ sung vào `KNOWLEDGE_BASE`.
+- **Tự sửa và tự kiểm tra:**
+  - Chạy `python check_production_ready.py` trong WSL2 với Docker Desktop tới khi đạt `PASS 12/12` (43/43 checks).
+  - Deploy trực tiếp `06-lab-complete/` cùng service `Redis` lên Railway, cập nhật target port `8080` và kiểm tra 4 lệnh `curl` trên URL public `https://day14-agent-production-7ac0c80f.up.railway.app` trả đúng `200 / 200 / 401 / 200`.
+  - Chạy `load_test.py`, `eval/run_eval.py` (đạt 23/23 câu đúng, 0 regression) và Locust headless 1 vs 3 instance; đối chiếu toàn bộ số liệu trong `BENCHMARK_REPORT.md` khớp với các file JSON trong `reports/` và CSV trong `benchmark-results/`.

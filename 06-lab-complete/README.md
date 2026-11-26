@@ -1,7 +1,5 @@
 # Part 6 — Final Project: Production-ready AI Agent
 
-> **Bản làm hiện tại:** các module app, Docker và deploy config đã được hoàn thiện. Xem `../MISSION_ANSWERS.md`, `../reports/production-readiness.txt` và `../DEPLOYMENT.md` để biết kết quả thực tế. Phần mô tả bản khung bên dưới là đề bài và hợp đồng chấm gốc.
-
 Bạn tự xây một AI agent đủ chuẩn production từ **bản khung** trong thư mục này, kết hợp mọi thứ đã học ở Part 1–5.
 Mọi file đều đã có sẵn, phần việc của bạn nằm ở các chỗ ghi `TODO`. Bản khung chạy được nhưng **chưa đạt tiêu chí nào**.
 
