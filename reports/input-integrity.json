@@ -1,0 +1,12 @@
+[
+  {
+    "Path": "06-lab-complete/check_production_ready.py",
+    "Unchanged": true,
+    "SHA256": "73E4A70C13BA1127FFD7FAFE14D2B9F6CE6EC016DCCAFD8CA3D416CF8817268A"
+  },
+  {
+    "Path": "06-lab-complete/benchmark-observability/develop/eval/golden_dataset.jsonl",
+    "Unchanged": true,
+    "SHA256": "22E672344EF72779959F3CF480391CEF247B2F8CE86415010DDEA9B315E959EC"
+  }
+]

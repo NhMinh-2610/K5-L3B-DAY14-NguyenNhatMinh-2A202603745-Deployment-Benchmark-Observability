@@ -1,0 +1,46 @@
+{
+  "expected": 3,
+  "before": [
+    {
+      "name": "/k5-day14-observability-agent-5",
+      "id": "ba2a9ca491c88b77f30c09d59e631ec17f3563b5d3c7207de3b0741f2e0fca49",
+      "health": "healthy"
+    },
+    {
+      "name": "/k5-day14-observability-agent-6",
+      "id": "09eaf56c7824ba135c31c4355264f1e9ef43f78e00644565d2da987c9e386f35",
+      "health": "healthy"
+    },
+    {
+      "name": "/k5-day14-observability-agent-7",
+      "id": "f40848aae7f662899a988616524f9e63e2ef89382550d734879ace721e3d1b40",
+      "health": "healthy"
+    }
+  ],
+  "after": [
+    {
+      "name": "/k5-day14-observability-agent-5",
+      "id": "ba2a9ca491c88b77f30c09d59e631ec17f3563b5d3c7207de3b0741f2e0fca49",
+      "health": "healthy"
+    },
+    {
+      "name": "/k5-day14-observability-agent-6",
+      "id": "09eaf56c7824ba135c31c4355264f1e9ef43f78e00644565d2da987c9e386f35",
+      "health": "healthy"
+    },
+    {
+      "name": "/k5-day14-observability-agent-7",
+      "id": "f40848aae7f662899a988616524f9e63e2ef89382550d734879ace721e3d1b40",
+      "health": "healthy"
+    }
+  ],
+  "csv_near_final_console": true,
+  "measured_seconds": 117.25648832321167,
+  "csv_requests": 6296,
+  "csv_failures": 57,
+  "final_console_requests": 6327,
+  "final_console_failures": 57,
+  "csv_console_request_delta": 31,
+  "result_mount_type": "volume",
+  "locust_exit_code": 1
+}

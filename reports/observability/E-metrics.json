@@ -1,0 +1,115 @@
+{
+  "rps_by_instance": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "instance": "172.18.0.5:8000"
+          },
+          "value": [
+            1795683820.767,
+            "8.925163143257048"
+          ]
+        },
+        {
+          "metric": {
+            "instance": "172.18.0.6:8000"
+          },
+          "value": [
+            1795683820.767,
+            "9.288713576790942"
+          ]
+        }
+      ]
+    }
+  },
+  "p95_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683820.79,
+            "0.20321428571428535"
+          ]
+        }
+      ]
+    }
+  },
+  "avg_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683820.795,
+            "0.19880858271956847"
+          ]
+        }
+      ]
+    }
+  },
+  "tokens_by_type": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "type": "input"
+          },
+          "value": [
+            1795683820.799,
+            "653.7000345372912"
+          ]
+        },
+        {
+          "metric": {
+            "type": "output"
+          },
+          "value": [
+            1795683820.799,
+            "356.9156381218985"
+          ]
+        }
+      ]
+    }
+  },
+  "error_rate": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683820.802,
+            "0.012974051896207584"
+          ]
+        }
+      ]
+    }
+  },
+  "cost_usd_per_hour": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683820.805,
+            "0.5712768096580007"
+          ]
+        }
+      ]
+    }
+  },
+  "recorded_at": "2026-11-26T09:03:40.809192+00:00"
+}

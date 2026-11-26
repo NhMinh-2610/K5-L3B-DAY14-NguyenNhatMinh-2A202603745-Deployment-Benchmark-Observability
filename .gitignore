@@ -34,3 +34,15 @@ Thumbs.db
 # ── Docker volumes (local dev) ─────────────────────��──────
 data/
 volumes/
+
+# Local execution logs; keep measured JSON/CSV, HTTP evidence and screenshots.
+reports/*_*.log
+reports/docker-build-*.txt
+reports/observability-image-pull.txt
+reports/*-start.txt
+reports/*-stop.txt
+reports/observability/*-configure.txt
+reports/observability/*-reset-prometheus.txt
+reports/observability/stack-up.txt
+reports/observability/stack-down.txt
+reports/observability/background-load.txt

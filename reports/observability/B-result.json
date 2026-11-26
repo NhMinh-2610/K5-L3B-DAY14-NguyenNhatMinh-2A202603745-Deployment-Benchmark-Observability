@@ -1,0 +1,12 @@
+{
+  "required": [
+    "AgentHighErrorRate",
+    "AgentHighLatencyP95"
+  ],
+  "firing": [
+    "AgentHighErrorRate",
+    "AgentHighLatencyP95"
+  ],
+  "elapsed_seconds": 172.14,
+  "observed": true
+}

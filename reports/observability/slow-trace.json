@@ -1,0 +1,34 @@
+{
+  "traceID": "77073dfc6eebc6bacf07e44b0a943209",
+  "spans": [
+    {
+      "spanID": "168c6900759956c2",
+      "operationName": "agent.retrieve_context",
+      "duration": 70248.566,
+      "error": false,
+      "events": []
+    },
+    {
+      "spanID": "31937df9477ac9a6",
+      "operationName": "chat mock-llm-small",
+      "duration": 1666492.848,
+      "error": false,
+      "events": []
+    },
+    {
+      "spanID": "dda5aee9a7cd77b6",
+      "operationName": "agent.run",
+      "duration": 1737004.814,
+      "error": false,
+      "events": []
+    },
+    {
+      "spanID": "6a4c5560c22c9e12",
+      "operationName": "POST /ask",
+      "duration": 1845509.05,
+      "error": false,
+      "events": []
+    }
+  ],
+  "source": "Jaeger API v3 OTLP"
+}

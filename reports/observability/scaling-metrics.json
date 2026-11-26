@@ -1,0 +1,124 @@
+{
+  "rps_by_instance": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "instance": "172.18.0.5:8000"
+          },
+          "value": [
+            1795686098.501,
+            "15.162007508109488"
+          ]
+        },
+        {
+          "metric": {
+            "instance": "172.18.0.6:8000"
+          },
+          "value": [
+            1795686098.501,
+            "14.341685649202734"
+          ]
+        },
+        {
+          "metric": {
+            "instance": "172.18.0.9:8000"
+          },
+          "value": [
+            1795686098.501,
+            "14.48773553959981"
+          ]
+        }
+      ]
+    }
+  },
+  "p95_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795686098.577,
+            "1.7303167343838515"
+          ]
+        }
+      ]
+    }
+  },
+  "avg_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795686098.595,
+            "0.4038808634145481"
+          ]
+        }
+      ]
+    }
+  },
+  "tokens_by_type": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "type": "input"
+          },
+          "value": [
+            1795686098.605,
+            "3436.0695906123474"
+          ]
+        },
+        {
+          "metric": {
+            "type": "output"
+          },
+          "value": [
+            1795686098.605,
+            "1826.7923987054044"
+          ]
+        }
+      ]
+    }
+  },
+  "error_rate": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795686098.618,
+            "0.007870732754955834"
+          ]
+        }
+      ]
+    }
+  },
+  "cost_usd_per_hour": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795686098.631,
+            "2.5824089105520343"
+          ]
+        }
+      ]
+    }
+  },
+  "recorded_at": "2026-11-26T09:41:38.635808+00:00"
+}

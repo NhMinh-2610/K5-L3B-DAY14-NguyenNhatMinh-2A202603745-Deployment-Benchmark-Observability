@@ -1,0 +1,8 @@
+k5-day14-observability-locust-run-da519682b2b4 CPU=45.54% MEM=52.43MiB / 3.638GiB
+k5-day14-observability-agent-3 CPU=2.43% MEM=57.27MiB / 256MiB
+k5-day14-observability-agent-2 CPU=1.07% MEM=56.7MiB / 256MiB
+k5-day14-observability-prometheus-1 CPU=4.66% MEM=56.05MiB / 3.638GiB
+k5-day14-observability-locust-1 CPU=0.00% MEM=71.19MiB / 3.638GiB
+k5-day14-observability-nginx-1 CPU=0.29% MEM=5.688MiB / 3.638GiB
+k5-day14-observability-grafana-1 CPU=25.88% MEM=530.6MiB / 3.638GiB
+k5-day14-observability-jaeger-1 CPU=0.21% MEM=182.5MiB / 3.638GiB

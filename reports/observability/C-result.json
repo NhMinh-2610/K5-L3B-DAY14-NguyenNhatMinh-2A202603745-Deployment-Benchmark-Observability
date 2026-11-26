@@ -1,0 +1,10 @@
+{
+  "required": [
+    "LLMCostBurnRateHigh"
+  ],
+  "firing": [
+    "LLMCostBurnRateHigh"
+  ],
+  "elapsed_seconds": 173.15,
+  "observed": true
+}

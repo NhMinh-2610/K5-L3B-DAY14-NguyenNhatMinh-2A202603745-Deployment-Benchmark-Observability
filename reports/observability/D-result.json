@@ -1,0 +1,10 @@
+{
+  "required": [
+    "AgentInstanceDown"
+  ],
+  "firing": [
+    "AgentInstanceDown"
+  ],
+  "elapsed_seconds": 35.87,
+  "observed": true
+}

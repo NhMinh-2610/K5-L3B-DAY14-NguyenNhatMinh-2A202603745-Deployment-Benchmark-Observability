@@ -1,0 +1,6 @@
+{
+  "grafana": "http://localhost:3000/d/day14-agent-overview/day-14-ai-agent-overview?orgId=1&from=now-5m&to=now&refresh=5s",
+  "slow_trace": "http://localhost:16686/trace/77073dfc6eebc6bacf07e44b0a943209",
+  "error_trace": "http://localhost:16686/trace/52833507bd44bf40265824fc411b1b22",
+  "alerts": "http://localhost:9090/alerts"
+}

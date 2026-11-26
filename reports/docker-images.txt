@@ -1,0 +1,3 @@
+k5-day14-docker-agent latest 240MB
+k5-day14-production latest 240MB
+k5-day14-develop latest 1.67GB

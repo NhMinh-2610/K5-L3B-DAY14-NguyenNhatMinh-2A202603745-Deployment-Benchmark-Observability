@@ -1,0 +1,10 @@
+{
+  "required": [
+    "AgentHighErrorRate"
+  ],
+  "firing": [
+    "AgentHighErrorRate"
+  ],
+  "elapsed_seconds": 130.26,
+  "observed": true
+}

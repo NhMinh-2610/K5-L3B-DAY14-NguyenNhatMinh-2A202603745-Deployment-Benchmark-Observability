@@ -1,0 +1,405 @@
+[
+  {
+    "elapsed_seconds": 31.88,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "2.1202771843862134e-01"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.8858840660875265e+00"
+      },
+      {
+        "name": "AgentInstanceDown",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:53:57.401817116Z",
+        "value": "0e+00"
+      },
+      {
+        "name": "AgentInstanceDown",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:53:57.401817116Z",
+        "value": "0e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 36.97,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "2.1122081717623856e-01"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.8826248329688873e+00"
+      },
+      {
+        "name": "AgentInstanceDown",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:53:57.401817116Z",
+        "value": "0e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 42.01,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "2.12560272598933e-01"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.8862526179337573e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 47.13,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "1.779426284184912e-01"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.8715873575182216e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 52.23,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "1.532438076186533e-01"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.831956509943422e+00"
+      },
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "2.8107512778384294e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 57.29,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "1.180567159133582e-01"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.758656468009218e+00"
+      },
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "3.3621574828537533e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 62.35,
+    "alerts": [
+      {
+        "name": "AgentHighErrorRate",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:44:02Z",
+        "value": "7.176646300948611e-02"
+      },
+      {
+        "name": "AgentHighLatencyP95",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:47:17Z",
+        "value": "1.6600419838164573e+00"
+      },
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "3.969994679643351e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 67.38,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "4.509476340529733e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 72.4,
+    "alerts": [
+      {
+        "name": "AgentInstanceDown",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:37.401817116Z",
+        "value": "0e+00"
+      },
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "4.547038407823677e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 77.42,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "4.684612983657166e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 82.46,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "5.115124655648649e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 87.5,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "5.741415409894048e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 92.52,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "6.279858519742444e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 97.55,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "6.854545852905278e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 102.59,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "7.4108600700651985e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 107.61,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "7.960452330786999e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 112.63,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "8.5386169402734e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 117.65,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "9.10924380491883e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 122.69,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "9.715400698417499e+00"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 127.72,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.0323179397739302e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 132.77,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.094706108705066e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 137.79,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.1499650992331762e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 142.85,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.207676090161624e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 147.89,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.2644544811894349e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 152.91,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.3234716247278712e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 157.99,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.3783929441050807e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 163.03,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.4347558561718353e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 168.1,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "pending",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.4919549633850282e+01"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 173.15,
+    "alerts": [
+      {
+        "name": "LLMCostBurnRateHigh",
+        "state": "firing",
+        "activeAt": "2026-11-26T08:54:17.571501534Z",
+        "value": "1.5460640544403194e+01"
+      }
+    ]
+  }
+]

@@ -1,0 +1,106 @@
+{
+  "rps_by_instance": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "instance": "172.18.0.5:8000"
+          },
+          "value": [
+            1795683508.896,
+            "8.7209533913029"
+          ]
+        }
+      ]
+    }
+  },
+  "p95_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683509.035,
+            "0.6480113636363612"
+          ]
+        }
+      ]
+    }
+  },
+  "avg_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683509.063,
+            "0.26816637950892785"
+          ]
+        }
+      ]
+    }
+  },
+  "tokens_by_type": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "type": "input"
+          },
+          "value": [
+            1795683509.078,
+            "622.3683333333335"
+          ]
+        },
+        {
+          "metric": {
+            "type": "output"
+          },
+          "value": [
+            1795683509.078,
+            "331.79166666666663"
+          ]
+        }
+      ]
+    }
+  },
+  "error_rate": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683509.087,
+            "0.0026379656009285638"
+          ]
+        }
+      ]
+    }
+  },
+  "cost_usd_per_hour": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1795683509.096,
+            "0.21054977999999985"
+          ]
+        }
+      ]
+    }
+  },
+  "recorded_at": "2026-11-26T08:58:29.101065+00:00"
+}

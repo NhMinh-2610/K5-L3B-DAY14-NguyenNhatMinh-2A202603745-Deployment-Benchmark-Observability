@@ -1,0 +1,31 @@
+{
+  "develop": {
+    "image_id": "sha256:9412efdafb12c514c2dad8007d46a7e32b9221a2efd54e128c406e5d487bd18f",
+    "size_bytes": 426320057
+  },
+  "production": {
+    "image_id": "sha256:482a241967545fa1208617912b971d87536c4e00b574748c58a3047c2801bfaf",
+    "size_bytes": 57409224
+  },
+  "develop_request": {
+    "status": 200,
+    "body": {
+      "answer": "Tôi là AI agent được deploy lên cloud. Câu hỏi của bạn đã được nhận."
+    }
+  },
+  "nginx_health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "uptime_seconds": 1.9,
+      "version": "2.0.0",
+      "timestamp": "2026-11-26T08:26:01.590173"
+    }
+  },
+  "nginx_ask": {
+    "status": 200,
+    "body": {
+      "answer": "Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!"
+    }
+  }
+}
